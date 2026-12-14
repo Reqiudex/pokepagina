@@ -18,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['agregar'])) {
         $producto_result = $conn->query("SELECT * FROM cartas WHERE id_carta = $producto_id");
         $producto = $producto_result->fetch_assoc();
 
-        if ($producto && $producto['stock'] >= $cantidad) {
+        if ($cantidad <= 0) {
+            $error = "La cantidad debe ser mayor a cero";
+        } elseif ($producto && $producto['stock'] >= $cantidad) {
             $_SESSION['carrito'][] = [
                 'id_producto' => $producto_id,
                 'nombre' => $producto['nombre'],
@@ -38,28 +40,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['agregar'])) {
 
 // Eliminar producto del carrito
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['eliminar'])) {
-    $index = $_POST['eliminar'];  // El índice del producto en el carrito
+    $index = intval($_POST['eliminar']);  // El índice del producto en el carrito
 
-    // Eliminar el producto del carrito usando el índice
-    unset($_SESSION['carrito'][$index]);
+    if (isset($_SESSION['carrito'][$index])) {
+        $item = $_SESSION['carrito'][$index];
+        $stmt = $conn->prepare("UPDATE cartas SET stock = stock + ? WHERE id_carta = ?");
+        $stmt->bind_param("ii", $item['cantidad'], $item['id_producto']);
+        $stmt->execute();
+        $stmt->close();
 
-    // Reindexar el carrito para evitar huecos
-    $_SESSION['carrito'] = array_values($_SESSION['carrito']);
+        // Eliminar el producto del carrito usando el índice
+        unset($_SESSION['carrito'][$index]);
+
+        // Reindexar el carrito para evitar huecos
+        $_SESSION['carrito'] = array_values($_SESSION['carrito']);
+    }
 }
 
 // Si se hace una venta
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['vender'])) {
-    $total_venta = 0;
-    foreach ($_SESSION['carrito'] as $item) {
-        $total_venta += $item['total'];
+    if (empty($_SESSION['carrito'])) {
+        $error = "El carrito está vacío";
+    } else {
+        $total_venta = 0;
+        foreach ($_SESSION['carrito'] as $item) {
+            $total_venta += $item['total'];
 
-        // Registrar la venta
-        $stmt = $conn->prepare("INSERT INTO ventas (id_producto, cantidad, total) VALUES (?, ?, ?)");
-        $stmt->bind_param("iid", $item['id_producto'], $item['cantidad'], $item['total']);
-        $stmt->execute();
+            // Registrar la venta
+            $stmt = $conn->prepare("INSERT INTO ventas (id_producto, cantidad, total) VALUES (?, ?, ?)");
+            $stmt->bind_param("iid", $item['id_producto'], $item['cantidad'], $item['total']);
+            $stmt->execute();
+            $stmt->close();
+        }
+        unset($_SESSION['carrito']);
+        $mensaje = "Venta realizada exitosamente. Total: Bs. $total_venta";
     }
-    unset($_SESSION['carrito']);
-    $mensaje = "Venta realizada exitosamente. Total: Bs. $total_venta";
 }
 ?>
 
