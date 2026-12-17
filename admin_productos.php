@@ -64,6 +64,9 @@ $productos = $conn->query("SELECT * FROM productos ORDER BY id_producto DESC");
 <head>
     <meta charset="UTF-8">
     <title>Admin | Catálogo de Productos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tienda Pokémon: catálogo, carrito y ventas.">
+    <meta name="robots" content="noindex">
     <link rel="stylesheet" href="css.css">
 </head>
 
