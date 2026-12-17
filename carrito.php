@@ -63,6 +63,9 @@ if (empty($carrito)) {
 <head>
     <meta charset="UTF-8">
     <title>Carrito de Compras</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tienda Pokémon: catálogo, carrito y ventas.">
+    <meta name="robots" content="noindex">
 </head>
 
 <body>
