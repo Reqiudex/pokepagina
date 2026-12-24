@@ -61,6 +61,9 @@ function generarOpciones($resultado, $seleccionado)
 <head>
     <meta charset="UTF-8">
     <title>Administrador de Ventas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tienda Pokémon: catálogo, carrito y ventas.">
+    <meta name="robots" content="noindex">
     <style>
         body {
             font-family: Arial;

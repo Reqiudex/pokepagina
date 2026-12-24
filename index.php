@@ -8,6 +8,9 @@ session_start();
 <head>
     <meta charset="UTF-8">
     <title>Login - Tienda Pokémon</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Tienda Pokémon: catálogo, carrito y ventas.">
+    <meta name="robots" content="noindex">
     <link rel="stylesheet" href="css.css">
 </head>
 
